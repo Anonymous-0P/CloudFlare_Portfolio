@@ -39,7 +39,7 @@ export const projects = [
     description:
       "An internship management platform bringing interns, supervisors, and administrators into a role-based workflow.",
     contribution:
-      "Built the role-based full-stack platform, attendance tracking, analytics, reporting dashboards, and secure administration; deployed to production.",
+      "Built the role-based full-stack platform, attendance tracking, analytics, reporting dashboards, and secure administration, then deployed to production.",
     stack: [
       "Role-based access",
       "Attendance analytics",
@@ -103,32 +103,32 @@ export const layers = [
   {
     name: "Client",
     tools: "React.js · Flutter · Android",
-    text: "Interfaces across web and mobile. Connected the Rotra Flutter application to its Django backend.",
+    text: "I connect mobile and web interfaces to backend services. For Rotra, I integrated the Flutter app.",
   },
   {
     name: "API",
     tools: "Django REST Framework · Node.js · REST APIs · WebSockets",
-    text: "Clear contracts between applications. Built APIs for logistics workflows, vehicles, and user operations.",
+    text: "I built REST APIs for logistics workflows, vehicle management and user operations.",
   },
   {
     name: "Application",
     tools: "Python · Django · Node.js",
-    text: "Business logic that earns its place. Certificate automation, role-based workflows, and production backend services.",
+    text: "I build application logic for work like generating certificates in bulk from custom templates.",
   },
   {
     name: "Data",
     tools: "PostgreSQL · MongoDB · MySQL · Firebase Realtime DB",
-    text: "A working knowledge of relational and document databases, with practical experience building data-driven applications.",
+    text: "I work with relational and document databases and build reporting features around stored records.",
   },
   {
     name: "Infrastructure",
     tools: "Linux VPS · Nginx · Gunicorn · Docker · GitHub Actions",
-    text: "From code to a running system. Server configuration, environment setup, logs, debugging, and deployment workflows.",
+    text: "I configure Linux servers, isolate environments and troubleshoot production deployments.",
   },
   {
     name: "Security",
     tools: "Kali Linux · Burp Suite · Nmap · Wireshark",
-    text: "Security considered throughout the system: secure coding, credential risk analysis, network assessment, and troubleshooting.",
+    text: "I build role-based access controls and bring experience in credential analysis and network assessment.",
   },
 ];
 export const technologies = [

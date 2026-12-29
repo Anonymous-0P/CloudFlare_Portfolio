@@ -1,5 +1,11 @@
 "use client";
-import { createContext, useContext, useRef, useState, type MutableRefObject } from "react";
+import {
+  createContext,
+  useContext,
+  useRef,
+  useState,
+  type MutableRefObject,
+} from "react";
 
 const SystemContext = createContext<{
   active: number;
@@ -10,11 +16,16 @@ const SystemContext = createContext<{
 export function SystemProvider({ children }: { children: React.ReactNode }) {
   const [active, setActive] = useState(1);
   const progress = useRef(0);
-  return <SystemContext.Provider value={{ active, setActive, progress }}>{children}</SystemContext.Provider>;
+  return (
+    <SystemContext.Provider value={{ active, setActive, progress }}>
+      {children}
+    </SystemContext.Provider>
+  );
 }
 
 export function useSystem() {
   const context = useContext(SystemContext);
-  if (!context) throw new Error("Engineering components require SystemProvider");
+  if (!context)
+    throw new Error("Engineering components require SystemProvider");
   return context;
 }

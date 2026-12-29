@@ -1,89 +1,223 @@
-﻿"use client";
-import { useRef } from "react";
-import { useGSAP } from "@gsap/react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+"use client";
+import { useRef, useState, useEffect } from "react";
+import {
+  Smartphone,
+  Braces,
+  Database,
+  Boxes,
+  Server,
+  ShieldCheck,
+  Play,
+  RotateCcw,
+} from "lucide-react";
 import { layers } from "@/data/portfolio";
 import { useSystem } from "./system-state";
-gsap.registerPlugin(useGSAP, ScrollTrigger);
-const points = [[85,75], [250,75], [415,75], [415,230], [250,230], [85,230]];
+const icons = [Smartphone, Braces, Boxes, Database, Server, ShieldCheck];
+const steps = [
+  "A user taps a vehicle in the mobile app. The app asks for its details.",
+  "The API accepts the request and passes the vehicle identifier to the backend.",
+  "Application logic decides which vehicle details belong in the response.",
+  "The database looks up the matching record and returns the requested fields.",
+  "The application server handles the request. A web server routes the response back to the app.",
+  "Access checks limit what the user can see. They apply throughout the request.",
+];
+const route = [0, 1, 5, 2, 3, 4, 0];
+const paths = [
+  "M72 70H268",
+  "M268 70H172V215H72",
+  "M72 215H172V148H369V70H464",
+  "M464 70V215",
+  "M464 215H268",
+  "M268 215V148H72V70",
+];
 export function Engineering() {
   const { active, setActive } = useSystem();
-  const root = useRef<HTMLElement>(null);
+  const [step, setStep] = useState(-1);
+  const refs = useRef<HTMLButtonElement[]>([]);
+  const root = useRef<HTMLDivElement>(null);
   const manual = useRef(false);
-  const select = (i: number) => { manual.current = true; setActive(i); };
-  useGSAP(() => {
-    const media = gsap.matchMedia();
-    media.add("(prefers-reduced-motion: no-preference)", () => {
-      ScrollTrigger.create({
-        trigger: root.current, start: "top 45%", end: "bottom 65%",
-        onUpdate: (self) => {
-          if (!manual.current && !root.current?.contains(document.activeElement)) {
-            setActive(Math.min(5, Math.floor(self.progress * 6)));
-          }
-        },
-        onLeave: () => { manual.current = false; },
-        onLeaveBack: () => { manual.current = false; },
-      });
-    });
-    return () => media.revert();
-  }, { scope: root });
+  const done = step === route.length - 1;
+  const playing = step >= 0 && !done;
+  function select(i: number) {
+    manual.current = true;
+    setStep(-1);
+    setActive(i);
+  }
+  useEffect(() => {
+    if (!playing) return;
+    const timer = setTimeout(() => {
+      setStep(step + 1);
+      setActive(route[step + 1]);
+    }, 2000);
+    return () => clearTimeout(timer);
+  }, [step, playing, setActive]);
+  useEffect(() => {
+    const mq = matchMedia("(prefers-reduced-motion: reduce)");
+    function move() {
+      if (playing) return;
+      const el = root.current!;
+      const { top, bottom, height } = el.getBoundingClientRect();
+      if (mq.matches || el.contains(document.activeElement)) return;
+      if (bottom < 0 || top > innerHeight) {
+        manual.current = false;
+        return;
+      }
+      if (
+        !manual.current &&
+        top <= innerHeight * 0.4 &&
+        bottom > innerHeight * 0.4
+      ) {
+        setStep(-1);
+        setActive(
+          Math.min(5, Math.floor(((innerHeight * 0.4 - top) * 6) / height)),
+        );
+      }
+    }
+    window.addEventListener("scroll", move, { passive: true });
+    return () => window.removeEventListener("scroll", move);
+  }, [setActive, playing]);
+  const locations = [
+    [72, 70],
+    [268, 70],
+    [464, 70],
+    [464, 215],
+    [268, 215],
+    [72, 215],
+  ];
   return (
-    <section ref={root} className="engineering section-pad" id="systems">
-      <div className="section-heading">
-        <span className="eyebrow">04 / ENGINEERING IN MOTION</span>
-        <span className="eyebrow">ONE SYSTEM. EVERY LAYER.</span>
-      </div>
-      <div className="engineering-layout">
-        <div>
-          <h2 data-reveal>Everything<br />is <em>connected.</em></h2>
-          <p className="muted measure">Good software happens between the layers. Explore how I connect the interface to the infrastructure.</p>
-          <p className="layer-hint">Scroll through the system, or select a layer.</p>
+    <section id="about" className="wrap section-pad">
+      <div className="eyebrow section-label">02 / Approach</div>
+      <h2 className="statement" data-reveal>
+        I start with a tap on the screen and <em>follow the request</em> all the
+        way to production<span className="period">.</span>
+      </h2>
+      <div className="system-layout" ref={root} id="systems">
+        <div className="system-intro">
+          <h3>Inside a request</h3>
+          <p>
+            When someone opens a vehicle record, what should they see? I use
+            questions like that to shape the API, the data model and the access
+            rules before I deploy.
+          </p>
           <div className="layer-tabs" role="tablist" aria-label="System layers">
-            {layers.map((layer, i) => (
-              <button key={layer.name} role="tab" id={`layer-${i}`}
-                aria-selected={active === i} aria-controls="layer-panel"
+            {layers.map((l, i) => (
+              <button
+                key={l.name}
+                ref={(b) => {
+                  if (b) refs.current[i] = b;
+                }}
+                role="tab"
+                id={"layer-" + i}
+                aria-selected={i === active}
+                tabIndex={active === i ? 0 : -1}
+                aria-controls="layer-panel"
                 onClick={() => select(i)}
                 onKeyDown={(e) => {
-                  if (["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) {
+                  const keys: Record<string, number> = {
+                    ArrowRight: i + 1,
+                    ArrowLeft: i - 1,
+                    Home: 0,
+                    End: 5,
+                  };
+                  if (e.key in keys) {
                     e.preventDefault();
-                    const next = e.key === "Home" ? 0 : e.key === "End" ? 5 : (i + (e.key === "ArrowRight" ? 1 : 5)) % 6;
+                    const next = (keys[e.key] + 6) % 6;
                     select(next);
-                    document.getElementById(`layer-${next}`)?.focus();
+                    refs.current[next].focus();
                   }
-                }} tabIndex={active === i ? 0 : -1}>
-                <span>0{i + 1}</span>{layer.name}<span aria-hidden="true">↗</span>
+                }}
+              >
+                {l.name}
               </button>
             ))}
           </div>
         </div>
         <div className="network-stage">
+          <div className="diagram-top">
+            <span className="eyebrow">Illustrative flow</span>
+            <button
+              className="js-only"
+              onClick={() => {
+                manual.current = true;
+                if (playing) {
+                  setStep(-1);
+                  return;
+                }
+                setStep(0);
+                setActive(0);
+              }}
+            >
+              {playing ? (
+                <>
+                  <RotateCcw size={16} />
+                  Stop
+                </>
+              ) : (
+                <>
+                  <Play size={15} />
+                  {done ? "Replay" : "Run request"}
+                </>
+              )}
+            </button>
+          </div>
           <div className="architecture-diagram" aria-hidden="true">
-            <span className="eyebrow">REQUEST → RESPONSE / CONCEPTUAL FLOW</span>
-            <svg viewBox="0 0 500 310" fill="none">
-              {points.slice(0, -1).map(([x,y], i) => <path key={i}
-                d={`M${x} ${y} L${points[i+1][0]} ${points[i+1][1]}`}
-                className={active === i || active === i + 1 ? "system-path active" : "system-path"} />)}
-              <path d="M85 230V75" className={active === 5 ? "system-path active" : "system-path"} strokeDasharray="4 6" />
-              <text x="250" y="151" textAnchor="middle" className="diagram-center">THE ENGINEERING CORE</text>
-              <text x="250" y="172" textAnchor="middle" className="diagram-subtitle">Connected by design.</text>
-              {points.map(([x,y], i) => <g key={i} className={active === i ? "system-node active" : "system-node"} transform={`translate(${x} ${y})`}>
-                <rect x="-32" y="-26" width="64" height="52" rx="3" />
-                <text textAnchor="middle" y="5">0{i+1}</text>
-                <text className="system-node-label" textAnchor="middle" y="48">{layers[i].name}</text>
-              </g>)}
+            <svg viewBox="0 0 536 278" fill="none">
+              <path className="system-path" d={paths.join(" ")} />
+              {playing && (
+                <path
+                  key={step}
+                  d={paths[step]}
+                  pathLength={100}
+                  className="packet"
+                />
+              )}
+              {locations.map(([x, y], i) => {
+                const Icon = icons[i];
+                return (
+                  <g
+                    key={i}
+                    className={"system-node" + (i === active ? " active" : "")}
+                    transform={`translate(${x} ${y})`}
+                    onClick={() => select(i)}
+                  >
+                    <rect x="-37" y="-36" width="74" height="64" rx="9" />
+                    <Icon
+                      x="-18"
+                      y="-22"
+                      width="36"
+                      height="36"
+                      strokeWidth={1.4}
+                    />
+                    <text y="55" textAnchor="middle">
+                      {layers[i].name}
+                    </text>
+                  </g>
+                );
+              })}
             </svg>
           </div>
-          <div role="tabpanel" id="layer-panel" tabIndex={0} aria-labelledby={`layer-${active}`} className="layer-detail">
-            <div key={active} className="layer-copy">
-              <span className="eyebrow">{layers[active].name} / IN PRACTICE</span>
-              <p>{layers[active].text}</p>
-              <span className="layer-tools">{layers[active].tools}</span>
-            </div>
+          <div
+            id="layer-panel"
+            role="tabpanel"
+            aria-labelledby={"layer-" + active}
+            tabIndex={0}
+          >
+            <p aria-live="polite" key={active}>
+              {done
+                ? "The app displays the vehicle details the user is allowed to see."
+                : steps[active]}
+            </p>
+            <span>{layers[active].tools}</span>
           </div>
         </div>
       </div>
-      <noscript><div className="static-layers">{layers.map(layer => <div key={layer.name}><h3>{layer.name}</h3><p>{layer.text}</p><p>{layer.tools}</p></div>)}</div></noscript>
+      <noscript>
+        {steps.map((s, i) => (
+          <p key={s}>
+            {layers[i].name} — {s}
+          </p>
+        ))}
+      </noscript>
     </section>
   );
 }

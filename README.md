@@ -1,48 +1,64 @@
-# Prakash Karekar — Engineered to work
+# Prakash Karekar — Behind the screen
 
-A local, deployable Next.js App Router portfolio with React, strict TypeScript, Tailwind CSS, GSAP/ScrollTrigger/ScrollSmoother, @gsap/react, React Three Fiber, Three.js, Drei, and Lucide.
+A static Next.js App Router portfolio with a playable Three.js introduction, a six-layer processor, and four case studies.
 
-## Run
+[3D start screen](review/after/start-1440.png) · [Mobile view](review/after/start-390.png) · [Processor](review/after/live-core-1440.png)
 
-Requires Node.js 22+ and npm.
+The complete screenshot set, test results and performance measurements are in the local review bundle under `review/QA.md`.
+
+## Run locally
+
+Use Node.js 22.18 or later, npm, Python 3 for the static preview and installed Google Chrome for the browser tests.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open http://127.0.0.1:3000. Content lives in `src/data/portfolio.ts`; design tokens and responsive layouts are in `src/app/globals.css`. The Engineering Core uses a lazy-loaded WebGL module, mounts only in the viewport while the document is visible, caps DPR at 1.35, and is disabled on mobile, reduced motion, and data-saving connections. Inline SVG provides an immediate static fallback. The architecture section uses a lightweight SVG diagram with no second WebGL context. Layer navigation is keyboard accessible; left/right arrows, Home, and End select layers.
+Visit [development](http://127.0.0.1:3000/). A new session at the root shows the rover. Choose **View portfolio** or press Escape for the conventional site. Use **Play in 3D** to reopen the scene. A direct link such as [selected work](http://127.0.0.1:3000/#work) skips the introduction.
 
-## Verify
+Drive with WASD, arrow keys or touch controls. Press Space to brake, or use the map to jump to any of the six stops. When parked, follow the destination link or press Enter with the driving canvas focused. The reset button returns the rover to the center. The motor is optional and starts muted.
+
+## Build and verify
 
 ```sh
 npm run build
 npm run typecheck
 npm run test:browser
 npm run test:dev
+npm run preview
 ```
 
-Browser tests require Python 3 (static test server) and installed Google Chrome. To use bundled Chromium instead, remove `channel: 'chrome'` from `playwright.config.ts` and run `npx playwright install chromium`. Tests cover all project routes, desktop WebGL, mobile menu and overflow, layer keyboard selection, synthetic security controls, reduced motion, unavailable WebGL, and basic navigation with JavaScript disabled.
+The production tests use the static export. The development test covers scroll animation lifecycle and responsive changes. The [production preview](http://127.0.0.1:4173/) uses Python's HTTP server.
 
-## Deploy
+## Release
 
-Set `SITE_URL` to the final public origin, without a trailing slash, in `.env.local` before building. No origin is fabricated: without this setting, the sitemap intentionally has no URL entries. Run `npm run build`; deploy the resulting **out/** directory to any static host with directory index support (Cloudflare Pages, Netlify, GitHub Pages with an appropriate base path, or an ordinary Nginx server). Vercel can also build the Next.js source. There are no server functions, database, secrets, or contact-form services. Email uses a `mailto:` link.
+Set `SITE_URL` in `.env.local` before building if the public origin differs from `https://prakashkarekar.dpdns.org`. Use a host with directory indexes and HTTPS, serving from the domain root. Enable Brotli or gzip for text assets. Serve `404.html` on unknown paths.
 
-For Nginx, set the site root to the exported directory and use `try_files $uri $uri/ =404;`. Serve `404.html` as the error page. For a subdirectory deployment, configure Next.js `basePath` and adjust absolute public asset paths before rebuilding. Preview the static export with `npm run preview` (Python 3 required), then open http://127.0.0.1:4173.
+After building, run `node scripts/package-release.mjs` using Windows tar (bsdtar with ZIP support). Publish the extracted contents of `review/Prakash-Karekar-site.zip`. The raw `out/` directory can include local design references and starter assets from `public/` that the packager intentionally excludes. The résumé is the original authorized PDF and includes a phone number. No contact server or secrets are required.
 
-## Content provenance
+## Content and implementation
 
-Professional facts were extracted from `D:/Skills/REUMES/software/Prakash_Karekar_Software.pdf`, matching the filename in the supplied brief. Employer chronology, responsibilities, project outcomes, education, leadership, and six certification titles follow that source. Current certification validity is not asserted. The resume's approximate security improvements are labeled as reported. Technology names missing from a particular project's resume entry are not assigned to that project.
+- `src/data/portfolio.ts` holds project details, technology lists, certifications and contact information. The homepage has experience, leadership and impact copy. The four case pages share `src/app/work/[slug]/page.tsx`.
+- `src/components/world.tsx` controls the introduction. `world-model.ts` builds the island, rover and scenery. `drive.ts` handles steering, collisions, camera, GSAP reveal, rendering and motor sound. `src/lib/destinations.ts` connects coordinates with portfolio links. The loading percentage tracks initialization stages.
+- `processor.ts`, `sculpture.tsx` and `hero-core.tsx` connect the 3D processor to accessible HTML controls. The artwork switches to pre-rendered views on smaller screens, with reduced motion or if WebGL fails. The processor rests while the world is open. `timeline.ts` uses GSAP ScrollTrigger with native scrolling.
+- Local Geist, Geist Mono and a subset of Caveat Bold are in `src/app/fonts/`. License notices also ship under `public/fonts/`. The models and diagrams are generated locally. Merlin uses the existing site screenshot. The other three projects use conceptual illustrations. The security demonstration uses fixed synthetic examples and accepts no credentials.
 
-The first three project diagrams are original, explicitly conceptual illustrations, not screenshots or exact infrastructure maps. Merlin uses a genuine browser screenshot captured from its live website on 10 October 2026, compressed to WebP. Synthetic security scores are fixed illustrative values, not a password-strength estimator. No credentials or breached datasets are included. External destinations are the resume-provided URLs; third-party availability is outside this site's control.
+## Regenerate artwork
 
-## Art and motion
+The generated art is already in `public/`. To regenerate it after changing a model or the typography, use the installed Next.js image dependency Sharp and Playwright Chromium, then rebuild.
 
-Ivory, graphite, muted olive-gray, and sparse copper; oversized Geist typography with rare Instrument Serif accents. A procedural CPU assembly with 48 instanced contact pins, layered metallic surfaces, circuit traces, and six system nodes replaces the former mechanical ring. No textures, downloaded models, particles, or postprocessing are required. Pointer movement and scroll rotate the core; scroll separates its lid. Visible HTML controls provide the same node selection as the decorative canvas.
+```sh
+npx playwright install chromium
+node scripts/render-core.mjs
+node scripts/render-world.mjs
+node scripts/studies.mjs
+node scripts/share.mjs
+```
 
-GSAP owns desktop ScrollSmoother, line masks, section reveals, timeline progress, project diagram entrances, screenshot parallax, and metric count-ups. Native touch scrolling is preserved. Shared React context connects core selection and the architecture diagram; a mutable ref supplies per-frame scroll progress without per-frame React renders. Manual layer selection takes priority until leaving the engineering section. Reduced motion disables smoothing, scroll-driven selection, animated counts, and WebGL. useGSAP and matchMedia revert animation contexts on cleanup. Anchors and history remain browser-owned.
+## Archived implementation notes
 
-Fonts are downloaded at build time by `next/font` and served locally. A network connection to Google Fonts is therefore needed for the first build. The Open Graph image is supplied as a PNG with editable SVG source.
+The following entries describe earlier versions. Use the current build and release instructions above.
 
 ## Previous baseline verification — 10 October 2026
 

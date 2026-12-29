@@ -1,0 +1,3 @@
+// Shared vector artwork for the wordmark, the engraving and share images (48 × 32).
+export const mark =
+  "M1 31V1H16C24 1 27 5 27 12C27 19 22 23 15 23H9V31ZM9 16H15C18 16 19 14 19 12C19 9 18 8 15 8H9ZM20 31V24Q27 22 28 15V1H35V12L43 1H52L40 16L52 31H42L35 21V31H28V23L25 31Z";

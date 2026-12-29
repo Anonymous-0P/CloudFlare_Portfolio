@@ -1,87 +1,107 @@
 "use client";
-
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { ArrowUpRight, X } from "lucide-react";
+import { mark } from "@/lib/mark";
+import { profile } from "@/data/portfolio";
+
+const links = [
+  ["work", "Selected work"],
+  ["about", "Approach"],
+  ["experience", "Experience"],
+  ["contact", "Let’s talk"],
+];
+export function Logo() {
+  return (
+    <svg
+      width="52"
+      height="32"
+      viewBox="0 0 53 32"
+      fill="currentColor"
+      aria-hidden="true"
+    >
+      <path d={mark} fillRule="evenodd" />
+    </svg>
+  );
+}
 export function Navigation() {
-  const menu = useRef<HTMLButtonElement>(null);
   const [active, setActive] = useState("");
-  const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
-    const fn = () => {
-      setScrolled(window.scrollY > 40);
-      const current = ["about", "work", "experience", "contact"].filter(id => {
-        const el = document.getElementById(id);
-        return el && el.getBoundingClientRect().top < window.innerHeight * 0.4;
-      }).pop();
-      setActive(current || "");
-    };
-    fn();
-    window.addEventListener("scroll", fn, { passive: true });
-    // Observe the rendered sections too: desktop smoothing settles after native scroll events.
-    const observer = new IntersectionObserver(fn, { rootMargin: "-30% 0px -60% 0px" });
-    ["about", "work", "experience", "contact"].forEach(id => {
-      const section = document.getElementById(id);
-      if (section) observer.observe(section);
-    });
+    const sections = links.map(([id]) => document.getElementById(id));
+    function update() {
+      const current = sections
+        .filter((s) => s && s.getBoundingClientRect().top < innerHeight * 0.4)
+        .pop();
+      setActive(
+        sections[3] &&
+          scrollY + innerHeight >= document.documentElement.scrollHeight - 3
+          ? "contact"
+          : current?.id || "",
+      );
+    }
+    function resize() {
+      if (innerWidth >= 800) dialog.current?.close();
+      update();
+    }
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", resize);
     return () => {
-      window.removeEventListener("scroll", fn);
-      observer.disconnect();
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", resize);
     };
   }, []);
-  useEffect(() => {
-    if (!open) return;
-    const close = (event: KeyboardEvent) => {
-      if (event.key === "Escape") { setOpen(false); menu.current?.focus(); }
-    };
-    document.addEventListener("keydown", close);
-    return () => document.removeEventListener("keydown", close);
-  }, [open]);
+  const menu = links.map(([id, label]) => (
+    <a
+      key={id}
+      className={"nav-" + id}
+      href={"/#" + id}
+      aria-current={active === id ? "location" : undefined}
+      onClick={() => dialog.current?.close()}
+    >
+      {label}
+      {id === "work" && <sup>04</sup>}
+      {id === "contact" && <ArrowUpRight size={16} />}
+    </a>
+  ));
   return (
-    <header className={`navigation ${scrolled ? "is-scrolled" : ""}`}>
-      <a href="/" className="brand" aria-label="Prakash Karekar home">
-        <span className="monogram">
-          pk<span>*</span>
-        </span>
-        <span className="brand-name">
-          PRAKASH
-          <br />
-          KAREKAR
-        </span>
-      </a>
-      <nav
-        id="main-navigation"
-        aria-label="Main navigation"
-        className={open ? "nav-links open" : "nav-links"}
-      >
-        <a href="/#work" aria-current={active === "work" ? "location" : undefined} onClick={() => setOpen(false)}>
-          Selected work <span>04</span>
+    <header className="navigation">
+      <div className="wrap nav-inner">
+        <a href="/" className="brand" aria-label="Prakash Karekar home">
+          <Logo />
+          {profile.name}
         </a>
-        <a href="/#about" aria-current={active === "about" ? "location" : undefined} onClick={() => setOpen(false)}>
-          Approach
-        </a>
-        <a href="/#experience" aria-current={active === "experience" ? "location" : undefined} onClick={() => setOpen(false)}>
-          Experience
-        </a>
-        <a
-          href="/#contact" aria-current={active === "contact" ? "location" : undefined}
-          onClick={() => setOpen(false)}
-          className="nav-contact"
+        <nav aria-label="Main navigation" className="nav-links">
+          {menu}
+        </nav>
+        <button
+          className="menu-toggle"
+          aria-label="Open menu"
+          aria-haspopup="dialog"
+          onClick={() => dialog.current?.showModal()}
         >
-          Let’s talk <ArrowUpRight size={15} />
-        </a>
-      </nav>
-      <button
-        ref={menu}
-        className="menu-toggle"
-        aria-controls="main-navigation"
-        onClick={() => setOpen(!open)}
-        aria-label={open ? "Close menu" : "Open menu"}
-        aria-expanded={open}
-      >
-        {open ? <X /> : <Menu />}
-      </button>
-      <div className="reading-progress" />
+          Menu <span />
+        </button>
+        <dialog ref={dialog} className="mobile-menu" aria-label="Site menu">
+          <div className="menu-heading">
+            <Logo />
+            <button
+              onClick={() => dialog.current?.close()}
+              aria-label="Close menu"
+            >
+              <X />
+            </button>
+          </div>
+          <nav aria-label="Mobile navigation">{menu}</nav>
+          <a className="text-link" href={`mailto:${profile.email}`}>
+            {profile.email}
+            <ArrowUpRight size={18} />
+          </a>
+        </dialog>
+      </div>
+      <noscript>
+        <nav className="plain-menu">{menu}</nav>
+      </noscript>
     </header>
   );
 }
